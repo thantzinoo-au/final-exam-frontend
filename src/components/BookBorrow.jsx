@@ -92,6 +92,26 @@ export default function BookBorrow() {
     }
   }
 
+  async function handleCancelRequest(id) {
+    setUpdatingId(id);
+    try {
+      const res = await fetch(`${API_URL}/api/borrow/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (res.ok) {
+        await fetchRequests();
+      } else {
+        const data = await res.json();
+        setListError(data.message);
+      }
+    } catch (err) {
+      setListError(err.message);
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
@@ -134,7 +154,7 @@ export default function BookBorrow() {
                 <th>Book Name</th>
                 <th>Target Date</th>
                 <th>Current Status</th>
-                <th>Update Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -153,19 +173,29 @@ export default function BookBorrow() {
                   <td>{new Date(req.targetDate).toLocaleDateString()}</td>
                   <td>{req.requestStatus}</td>
                   <td>
-                    <select
-                      defaultValue={req.requestStatus}
-                      disabled={updatingId === req._id}
-                      onChange={(e) =>
-                        handleStatusUpdate(req._id, e.target.value)
-                      }
-                    >
-                      {VALID_STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
+                    {req.requestStatus === "INIT" ? (
+                      <>
+                        <button
+                          disabled={updatingId === req._id}
+                          onClick={() =>
+                            handleStatusUpdate(req._id, "ACCEPTED")
+                          }
+                          style={{ marginRight: "6px" }}
+                        >
+                          Accept
+                        </button>
+                        <button
+                          disabled={updatingId === req._id}
+                          onClick={() =>
+                            handleStatusUpdate(req._id, "CANCEL-ADMIN")
+                          }
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <span>—</span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -238,6 +268,7 @@ export default function BookBorrow() {
               <th>Book Name</th>
               <th>Target Date</th>
               <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -250,6 +281,16 @@ export default function BookBorrow() {
                 </td>
                 <td>{new Date(req.targetDate).toLocaleDateString()}</td>
                 <td>{req.requestStatus}</td>
+                <td>
+                  {req.requestStatus === "INIT" && (
+                    <button
+                      disabled={updatingId === req._id}
+                      onClick={() => handleCancelRequest(req._id)}
+                    >
+                      {updatingId === req._id ? "Cancelling…" : "Cancel"}
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
