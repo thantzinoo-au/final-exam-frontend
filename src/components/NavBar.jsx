@@ -24,7 +24,7 @@ export default function NavBar() {
       {user.isLoggedIn ? (
         <Link to="/logout">Logout</Link>
       ) : (
-        <Link to="/login">Login</Link>
+        <Link to="/login">Login (new)</Link>
       )}
     </nav>
   );
